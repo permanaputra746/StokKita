@@ -8,17 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('supplier_payments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
-            $table->decimal('amount', 15, 2);
-            $table->date('payment_date');
-            $table->string('method')->default('transfer');
-            $table->string('reference')->nullable();
-            $table->text('note')->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('supplier_payments')) {
+            Schema::create('supplier_payments', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
+                $table->decimal('amount', 15, 2);
+                $table->date('payment_date');
+                $table->string('method')->default('transfer');
+                $table->string('reference')->nullable();
+                $table->text('note')->nullable();
+                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

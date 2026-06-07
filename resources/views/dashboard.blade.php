@@ -1734,8 +1734,10 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold uppercase text-gray-400 ml-1">Pekerjaan Aktif</label>
-                    <input type="number" name="active_jobs" id="edit_mek_jobs"
-                        class="w-full bg-gray-50 border border-gray-100 p-3 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 mt-1" min="0">
+                    <div class="w-full bg-gray-50 border border-gray-100 p-3 rounded-2xl text-sm text-gray-500 italic" id="edit_mek_jobs_display">
+                        — Dihitung otomatis dari slip bagi hasil —
+                    </div>
+                    <input type="hidden" name="active_jobs" id="edit_mek_jobs">
                 </div>
                 <div class="col-span-2">
                     <label class="text-[10px] font-bold uppercase text-gray-400 ml-1">Alamat</label>

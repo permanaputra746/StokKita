@@ -47,6 +47,12 @@ class BagiHasilController extends Controller
 
         BagiHasil::create($data);
 
+        // Otomatis tambah pekerjaan aktif teknisi
+        $mechanic = Mechanic::find($data['mechanic_id']);
+        if ($mechanic) {
+            $mechanic->increment('active_jobs');
+        }
+
         return redirect()->route('dashboard', ['page' => 'bagi_hasil'])
             ->with('success', 'Slip bagi hasil berhasil disimpan.');
     }
@@ -89,9 +95,15 @@ class BagiHasilController extends Controller
     public function bayar(BagiHasil $bagiHasil)
     {
         $bagiHasil->update([
-            'status' => 'dibayar',
+            'status'       => 'dibayar',
             'tanggal_bayar' => now()->toDateString(),
         ]);
+
+        // Otomatis kurangi pekerjaan aktif teknisi (tidak boleh minus)
+        $mechanic = $bagiHasil->mechanic;
+        if ($mechanic && $mechanic->active_jobs > 0) {
+            $mechanic->decrement('active_jobs');
+        }
 
         return redirect()->route('dashboard', ['page' => 'bagi_hasil'])
             ->with('success', 'Slip berhasil ditandai sebagai dibayar.');
@@ -102,6 +114,14 @@ class BagiHasilController extends Controller
      */
     public function destroy(BagiHasil $bagiHasil)
     {
+        // Jika slip masih pending, kurangi pekerjaan aktif teknisi
+        if ($bagiHasil->status === 'pending') {
+            $mechanic = $bagiHasil->mechanic;
+            if ($mechanic && $mechanic->active_jobs > 0) {
+                $mechanic->decrement('active_jobs');
+            }
+        }
+
         $bagiHasil->delete();
 
         return redirect()->route('dashboard', ['page' => 'bagi_hasil'])
